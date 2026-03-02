@@ -1,13 +1,37 @@
-# Python-generated files
+# =====================
+# Python / uv
+# =====================
 __pycache__/
 *.py[oc]
+*.egg-info/
 build/
 dist/
 wheels/
-*.egg-info
+*.egg
 
 # Virtual environments
-.venv
+.venv/
+venv/
+env/
+
+# uv specific (cache only - lock file should be tracked)
+.uv/
+.uv-cache/
+UV_CACHE_DIR/
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ruff
+.ruff_cache/
 
 # =====================
 # Obsidian Vault Content
@@ -95,3 +119,5 @@ htmlcov/
 # Build artifacts
 *.egg
 .eggs/
+.pytest_cache
+/.pytest_cache

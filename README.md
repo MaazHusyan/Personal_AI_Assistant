@@ -1,26 +1,69 @@
-# AI Employee - Complete Guide
+# AI Employee - Autonomous AI Assistant
 
-> **Autonomous AI Assistant with Gmail + File Monitoring**  
+> **Autonomous AI Assistant with Gmail + File Monitoring**
 > Reads emails, processes files, manages tasks, and sends emails (with approval)
 
 ---
 
 ## 🚀 Quick Start
 
-### Your Current Setup
+### Prerequisites
 
-| Setting | Value |
-|---------|-------|
-| **Watch Folder** | `~/Desktop/MyWorkFolder` |
-| **Gmail** | `mazhusyan120@gmail.com` |
-| **Vault** | `~/Desktop/Personal_AI_Assistant/ObsidianVault` |
-| **Status** | ✅ Running |
+- Python 3.12+
+- [uv](https://docs.astral.sh/uv/) package manager
+- Gmail account (for email integration)
+- Qwen AI (local via Ollama or API)
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/Personal_AI_Assistant.git
+cd Personal_AI_Assistant
+
+# Install dependencies
+uv sync
+```
+
+### Configuration
+
+**1. Set up Gmail:**
+
+- Enable IMAP in Gmail settings
+- Generate an [App Password](https://myaccount.google.com/apppasswords)
+- Or use OAuth2 with `credentials.json` (see Gmail Setup section)
+
+**2. Configure AI:**
+
+```bash
+# For local Ollama (recommended)
+export QWEN_API_URL="http://localhost:11434"
+export QWEN_MODEL="qwen2.5:7b"
+
+# Or use API-based inference
+export QWEN_API_URL="https://your-api-provider.com"
+export QWEN_API_KEY="your-api-key"
+```
 
 ### Start AI Employee
 
 ```bash
-cd ~/Desktop/Personal_AI_Assistant
-uv run ai-employee --gmail --email mazhusyan120@gmail.com --app-password "shcbnyvpqcccejcs" --watch-dir ~/Desktop/MyWorkFolder
+# With Gmail (IMAP mode)
+uv run ai-employee \
+  --gmail \
+  --email "your-email@gmail.com" \
+  --app-password "your-app-password" \
+  --watch-dir ~/Desktop/MyWorkFolder
+
+# With Gmail (OAuth2 mode)
+uv run ai-employee \
+  --gmail \
+  --gmail-oauth \
+  --credentials credentials.json \
+  --watch-dir ~/Desktop/MyWorkFolder
+
+# File-only mode (no Gmail)
+uv run ai-employee --watch-dir ~/Desktop/MyWorkFolder
 ```
 
 ### Stop AI Employee
@@ -36,7 +79,7 @@ pkill -f ai-employee
 | Capability | Description |
 |------------|-------------|
 | 📧 **Read Gmail** | Monitors inbox every 60 seconds |
-| 📁 **Watch Files** | Detects new files in `~/Desktop/MyWorkFolder` |
+| 📁 **Watch Files** | Detects new files in watched directory |
 | 🧠 **Classify** | Uses Qwen AI to categorize content |
 | 📤 **Send Email** | Sends emails (requires approval) |
 | ✅ **Approval Workflow** | Human-in-the-Loop for sensitive actions |
@@ -52,7 +95,6 @@ pkill -f ai-employee
 │  ┌─────────────┐  ┌──────────────────┐                      │
 │  │Gmail Watcher│  │File Watcher      │                      │
 │  │every 60s    │  │event-driven      │                      │
-│  │mazhusyan... │  │~/Desktop/MyWork..│                      │
 │  └──────┬──────┘  └────────┬─────────┘                      │
 │         └──────────────────┴─────────────────────────────────┘
 │                            │
@@ -103,14 +145,14 @@ Files are routed based on keywords:
 - ✅ Auto-classifies with Qwen AI
 - ✅ High priority → `/Needs_Action/`
 
-### Sending Emails (HITL)
+### Sending Emails (HITL - Human in the Loop)
 
 **All outgoing emails require approval:**
 
 ```
-1. Create request → /Pending_Approval/SEND_EMAIL_*.md
+1. AI creates request → /Pending_Approval/SEND_EMAIL_*.md
 2. Review in Obsidian
-3. Move to /Approved
+3. Move to /Approved folder
 4. AI sends within 60 seconds
 ```
 
@@ -118,7 +160,7 @@ Files are routed based on keywords:
 
 ```bash
 # Create approval request
-cat > ~/Desktop/Personal_AI_Assistant/ObsidianVault/Pending_Approval/SEND_TEST.md << 'EOF'
+cat > ObsidianVault/Pending_Approval/SEND_TEST.md << 'EOF'
 ---
 type: approval_request
 action_type: send_email
@@ -126,9 +168,8 @@ action_type: send_email
 
 # Send Email
 
-**To**: recipient@example.com  
-**Subject**: Test Email  
-**CC**: (optional)
+**To**: recipient@example.com
+**Subject**: Test Email
 
 ## Body
 
@@ -140,9 +181,9 @@ Best regards,
 Your Name
 EOF
 
-# Approve and send
-mv ~/Desktop/Personal_AI_Assistant/ObsidianVault/Pending_Approval/SEND_TEST.md \
-   ~/Desktop/Personal_AI_Assistant/ObsidianVault/Approved/
+# Approve by moving file
+mv ObsidianVault/Pending_Approval/SEND_TEST.md \
+   ObsidianVault/Approved/
 
 # Check logs
 tail -f /tmp/ai_employee.log
@@ -159,10 +200,10 @@ tail -f /tmp/ai_employee.log
 echo "TODO: Review this document" > ~/Desktop/MyWorkFolder/test.txt
 
 # Wait 5 seconds, check result
-ls -lt ~/Desktop/Personal_AI_Assistant/ObsidianVault/Needs_Action/
+ls -lt ObsidianVault/Needs_Action/
 
 # View processed file
-cat ~/Desktop/Personal_AI_Assistant/ObsidianVault/Needs_Action/FILE_*.md | head -30
+cat ObsidianVault/Needs_Action/FILE_*.md | head -30
 ```
 
 ### Test Email Receiving
@@ -170,21 +211,12 @@ cat ~/Desktop/Personal_AI_Assistant/ObsidianVault/Needs_Action/FILE_*.md | head 
 ```bash
 # Send yourself an email
 # Wait 60 seconds, check vault
-ls -lt ~/Desktop/Personal_AI_Assistant/ObsidianVault/Inbox/
-```
-
-### Test Email Sending
-
-```bash
-# Create and approve email (see example above)
-# Check logs after 60 seconds
-tail -f /tmp/ai_employee.log | grep "Email sent"
+ls -lt ObsidianVault/Inbox/
 ```
 
 ### Run Unit Tests
 
 ```bash
-cd ~/Desktop/Personal_AI_Assistant
 uv run pytest tests/ -v
 ```
 
@@ -194,7 +226,7 @@ uv run pytest tests/ -v
 
 ## 📊 Weekly Briefings
 
-Auto-generated every time you call:
+Auto-generated weekly CEO briefings:
 
 ```python
 from agent_skills.core import BusinessHandover
@@ -209,79 +241,7 @@ briefing = handover.generate_and_save()
 - Bottlenecks identified
 - Proactive suggestions
 
-**Location:** `/Business_Handovers/Weekly_Briefing_*.md`
-
----
-
-## 🎯 Usage Examples
-
-### 1. Process a Task
-
-```bash
-# Drop a task file
-cat > ~/Desktop/MyWorkFolder/task.txt << 'EOF'
-URGENT: Call client back
-
-Priority: High
-Client: ABC Corp
-Issue: Server down
-Contact: john@abccorp.com
-
-Action needed:
-- Check server logs
-- Restart service
-- Notify client
-EOF
-
-# Check result (wait 5 seconds)
-cat ~/Desktop/Personal_AI_Assistant/ObsidianVault/Needs_Action/FILE_*.md
-```
-
-### 2. Approve Payment
-
-```bash
-# AI creates approval request
-# Check: ls ObsidianVault/Pending_Approval/
-
-# Review and approve
-mv ObsidianVault/Pending_Approval/PAYMENT_*.md ObsidianVault/Approved/
-
-# AI executes automatically
-```
-
-### 3. Send Email Programmatically
-
-```python
-from agent_skills.skills import EmailSendSkill
-from agent_skills.core import VaultClient, Config
-
-config = Config()
-vault = VaultClient(config)
-
-# Create skill (requires Gmail)
-skill = EmailSendSkill(vault, gmail_watcher)
-
-# Send with approval
-result = skill.execute(
-    to="client@example.com",
-    subject="Project Update",
-    body="Dear Client,\n\nHere's the update..."
-)
-
-print(f"Approval file: {result.output['file']}")
-# Move file to /Approved to send
-```
-
-### 4. Generate Weekly Report
-
-```python
-from agent_skills.core import BusinessHandover
-
-handover = BusinessHandover(vault_path="ObsidianVault")
-briefing = handover.generate_and_save()
-
-print(f"Briefing saved: {briefing.file_path}")
-```
+**Location:** `ObsidianVault/Business_Handovers/Weekly_Briefing_*.md`
 
 ---
 
@@ -290,22 +250,36 @@ print(f"Briefing saved: {briefing.file_path}")
 ### Environment Variables
 
 ```bash
+# Qwen AI Configuration
 export QWEN_API_URL="http://localhost:11434"  # Ollama
 export QWEN_MODEL="qwen2.5:7b"
+
+# Optional: API-based inference
+export QWEN_API_KEY="your-api-key"
 ```
 
 ### Gmail Setup
 
-**Already configured:**
-- Email: `mazhusyan120@gmail.com`
-- Auth: IMAP with app password
-- Scopes: Read + Send
+**Option 1: IMAP (Simpler)**
 
-**To re-authenticate:**
-```bash
-rm token.json  # Delete old token
-# Restart AI Employee - will prompt for OAuth
-```
+1. Enable IMAP in Gmail settings
+2. Generate an [App Password](https://myaccount.google.com/apppasswords)
+3. Run with:
+   ```bash
+   uv run ai-employee --gmail --email "you@gmail.com" --app-password "your-app-password"
+   ```
+
+**Option 2: OAuth2 (More Secure)**
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project
+3. Enable Gmail API
+4. Create OAuth2 credentials
+5. Download `credentials.json`
+6. Run with:
+   ```bash
+   uv run ai-employee --gmail --gmail-oauth --credentials credentials.json
+   ```
 
 ---
 
@@ -319,6 +293,7 @@ Personal_AI_Assistant/
 │   ├── Done/                   # Completed
 │   ├── Pending_Approval/       # Awaiting approval
 │   ├── Approved/               # Ready to execute
+│   ├── Rejected/               # Rejected actions
 │   ├── Active_Tasks/           # Processing
 │   ├── Business_Handovers/     # Weekly reports
 │   ├── Dashboard.md            # Status
@@ -372,7 +347,7 @@ cat /tmp/ai_employee.log
 uv run python -c "
 import imaplib
 mail = imaplib.IMAP4_SSL('imap.gmail.com')
-mail.login('mazhusyan120@gmail.com', 'shcbnyvpqcccejcs')
+mail.login('your-email@gmail.com', 'your-app-password')
 print('Gmail OK' if mail.select('inbox')[0] == 'OK' else 'Gmail FAIL')
 "
 ```
@@ -384,34 +359,25 @@ print('Gmail OK' if mail.select('inbox')[0] == 'OK' else 'Gmail FAIL')
 ls -la ~/Desktop/MyWorkFolder/
 
 # Check vault folders
-ls ~/Desktop/Personal_AI_Assistant/ObsidianVault/Inbox/
-ls ~/Desktop/Personal_AI_Assistant/ObsidianVault/Needs_Action/
+ls ObsidianVault/Inbox/
+ls ObsidianVault/Needs_Action/
 
 # Check logs
 tail -f /tmp/ai_employee.log
 ```
 
-### Email Not Sending
+### Qwen/Ollama Not Available
 
 ```bash
-# Check approved emails
-ls ~/Desktop/Personal_AI_Assistant/ObsidianVault/Approved/
+# Check Ollama is running
+ollama list
 
-# Check logs for send errors
-tail -f /tmp/ai_employee.log | grep -i "email"
+# Pull model if needed
+ollama pull qwen2.5:7b
+
+# Test connection
+curl http://localhost:11434/api/tags
 ```
-
----
-
-## 📊 Current Status
-
-| Component | Status | Details |
-|-----------|--------|---------|
-| **File Watcher** | ✅ Running | `~/Desktop/MyWorkFolder` |
-| **Gmail Reader** | ✅ Running | 60s interval |
-| **Gmail Sender** | ✅ Ready | HITL approval |
-| **Skills** | ✅ Active | 4 skills loaded |
-| **Processing Loop** | ✅ Active | 10s interval |
 
 ---
 
@@ -419,7 +385,7 @@ tail -f /tmp/ai_employee.log | grep -i "email"
 
 ### Start
 ```bash
-uv run ai-employee --gmail --email mazhusyan120@gmail.com --app-password "shcbnyvpqcccejcs" --watch-dir ~/Desktop/MyWorkFolder
+uv run ai-employee --gmail --email "you@gmail.com" --app-password "your-password" --watch-dir ~/MyWorkFolder
 ```
 
 ### Stop
@@ -429,7 +395,7 @@ pkill -f ai-employee
 
 ### Test File
 ```bash
-echo "TODO: Test" > ~/Desktop/MyWorkFolder/test.txt
+echo "TODO: Test" > ~/MyWorkFolder/test.txt
 ```
 
 ### Check Results
@@ -449,11 +415,39 @@ uv run pytest tests/ -v
 
 ---
 
-**Your AI Employee is fully operational! 🎉**
+## 📊 Current Status
 
-- **File watching:** Active
-- **Gmail monitoring:** Active  
-- **Email sending:** Ready (with approval)
+| Component | Status | Details |
+|-----------|--------|---------|
+| **File Watcher** | ✅ Active | Event-driven |
+| **Gmail Reader** | ✅ Active | 60s interval |
+| **Gmail Sender** | ✅ Ready | HITL approval |
+| **Skills** | ✅ Active | 4 skills loaded |
+| **Processing Loop** | ✅ Active | 10s interval |
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+---
+
+## 📝 License
+
+This project is open source and available under the MIT License.
+
+---
+
+**Your AI Employee is ready to use! 🎉**
+
+- **File watching:** Event-driven
+- **Gmail monitoring:** Configurable interval
+- **Email sending:** Human-in-the-Loop approval
 - **Auto-processing:** Every 10 seconds
 
-Drop a file in `~/Desktop/MyWorkFolder` or send an email to test it now!
+Configure your credentials and drop a file in your watch folder to test!
