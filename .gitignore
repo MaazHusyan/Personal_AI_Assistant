@@ -1,0 +1,97 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# =====================
+# Obsidian Vault Content
+# =====================
+# Keep vault structure but exclude personal content
+ObsidianVault/Inbox/*
+ObsidianVault/Needs_Action/*
+ObsidianVault/Done/*
+ObsidianVault/Pending_Approval/*
+ObsidianVault/Approved/*
+ObsidianVault/Rejected/*
+ObsidianVault/Active_Tasks/*
+ObsidianVault/Failed_Tasks/*
+ObsidianVault/Business_Handovers/*
+
+# Keep .gitkeep files to preserve folder structure
+!ObsidianVault/Inbox/.gitkeep
+!ObsidianVault/Needs_Action/.gitkeep
+!ObsidianVault/Done/.gitkeep
+!ObsidianVault/Pending_Approval/.gitkeep
+!ObsidianVault/Approved/.gitkeep
+!ObsidianVault/Rejected/.gitkeep
+!ObsidianVault/Active_Tasks/.gitkeep
+!ObsidianVault/Failed_Tasks/.gitkeep
+!ObsidianVault/Business_Handovers/.gitkeep
+
+# Keep these vault files (templates/handbook)
+!ObsidianVault/Dashboard.md
+!ObsidianVault/Company_Handbook.md
+
+# Obsidian-specific files
+.obsidian/
+ObsidianVault/.obsidian/
+ObsidianVault/*.db
+ObsidianVault/*.json
+ObsidianVault/.trash/
+ObsidianVault/.backups/
+
+# Orchestrator state
+ObsidianVault/.orchestrator_state.json
+
+# =====================
+# Credentials & Secrets
+# =====================
+credentials.json
+token.json
+*.key
+*.pem
+.env
+.env.local
+.env.*.local
+
+# App passwords and secrets
+**/secrets/
+**/.secrets/
+
+# =====================
+# Logs & Temp Files
+# =====================
+*.log
+logs/
+tmp/
+tmp/
+/temp/
+/tmp/
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Build artifacts
+*.egg
+.eggs/
